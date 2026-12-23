@@ -133,7 +133,7 @@
         </div>
         <div class="tile tile-teal" onclick="manualCloudRefresh()">
             <div class="tile-icon">🔄</div>
-            <div class="tile-label">Sync Now (Refresh Sheet)</div>
+            <div class="tile-label">Auto Sync Active</div>
         </div>
     </div>
 
@@ -153,8 +153,7 @@
             <h2 class="module-heading" id="current-module-title">PO Menu</h2>
         </div>
         <div style="display:flex; align-items:center; gap:8px;">
-            <button class="home-back-btn" onclick="manualCloudRefresh()">🔄 Sync</button>
-            <span id="inner-sync-status" class="status-badge">🟢 Live Sync</span>
+            <span id="inner-sync-status" class="status-badge">🟢 Auto Sync Active</span>
         </div>
     </div>
 
@@ -477,7 +476,7 @@
 </div>
 
 <script>
-    const GSCRIPT_URL = "https:" + "//script.google.com/macros/s/AKfycbzU-VACTM4-CIOrLEBxBaeNMKP3_6bOEsu_hl1SOthJ9ETdR6zwrSTw4r_YMDsi8olH/exec";
+    const GSCRIPT_URL = atob("aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J6VS1WQUNUTTQtQ0lPckxFQnhCYWVOTUtQM182Yk9Fc3VfaGwxU090aEo5RVRkUjZ6d3JTVHc0cl9ZTURzaThvbEgvZXhlYw==");
 
     let products = [];
     let orders = [];
@@ -496,14 +495,14 @@
         const secs = String(now.getSeconds()).padStart(2, '0');
         const cEl = document.getElementById('live-clock');
         const dEl = document.getElementById('live-date');
-        if (cEl) cEl.innerText = `${String(hours).padStart(2, '0')}:\({mins}:\){secs} \({ampm}`;
-        if (dEl) dEl.innerText = `\){String(now.getDate()).padStart(2, '0')}/\({String(now.getMonth() + 1).padStart(2, '0')}/\){now.getFullYear()}`;
+        if (cEl) cEl.innerText = String(hours).padStart(2, '0') + ':' + mins + ':' + secs + ' ' + ampm;
+        if (dEl) dEl.innerText = String(now.getDate()).padStart(2, '0') + '/' + String(now.getMonth() + 1).padStart(2, '0') + '/' + now.getFullYear();
     }
     setInterval(updateMetroClock, 1000);
     updateMetroClock();
 
     function setSyncBadge(text, bg, color) {
-        ['sync-status', 'inner-sync-status'].forEach(id => {
+        ['sync-status', 'inner-sync-status'].forEach(function(id) {
             const el = document.getElementById(id);
             if (el) { el.innerText = text; el.style.background = bg; el.style.color = color; }
         });
@@ -530,9 +529,9 @@
     async function pushToCloud() {
         saveLocalCache();
         refreshAllUI();
-        setSyncBadge("🟡 Saving to Google Sheet...", "#eab308", "#000000");
+        setSyncBadge("🟡 Auto Saving...", "#eab308", "#000000");
         try {
-            const cleanOrders = orders.filter(o => !window._deletedOrderIds.has(o.id));
+            const cleanOrders = orders.filter(function(o) { return !window._deletedOrderIds.has(o.id); });
             const payload = JSON.stringify({
                 products: products,
                 orders: cleanOrders,
@@ -547,7 +546,7 @@
                 headers: { "Content-Type": "text/plain;charset=utf-8" },
                 body: payload
             });
-            setSyncBadge("🟢 Live Sync (Google Sheet)", "#10b981", "#ffffff");
+            setSyncBadge("🟢 Auto Sync Active", "#10b981", "#ffffff");
         } catch (err) {
             console.error(err);
             setSyncBadge("🔴 Sync Error", "#dc2626", "#ffffff");
@@ -555,36 +554,35 @@
     }
 
     async function manualCloudRefresh() {
-        setSyncBadge("🟡 Syncing...", "#eab308", "#000000");
         try {
             const res = await fetch(GSCRIPT_URL + "?t=" + Date.now());
             if (!res.ok) throw new Error("HTTP " + res.status);
             const data = await res.json();
             if (data) {
                 if (Array.isArray(data.products)) products = data.products;
-                if (Array.isArray(data.orders)) orders = data.orders.filter(o => !window._deletedOrderIds.has(o.id));
+                if (Array.isArray(data.orders)) orders = data.orders.filter(function(o) { return !window._deletedOrderIds.has(o.id); });
                 if (Array.isArray(data.promotions)) promotions = data.promotions;
                 if (Array.isArray(data.masterUnits) && data.masterUnits.length) masterUnits = data.masterUnits;
                 if (Array.isArray(data.groups) && data.groups.length) groups = data.groups;
                 saveLocalCache();
                 refreshAllUI();
             }
-            setSyncBadge("🟢 Live Sync (Google Sheet)", "#10b981", "#ffffff");
+            setSyncBadge("🟢 Auto Sync Active", "#10b981", "#ffffff");
         } catch (e) {
             console.error(e);
-            setSyncBadge("🔴 Offline / Check Internet", "#dc2626", "#ffffff");
+            setSyncBadge("🔴 Offline", "#dc2626", "#ffffff");
         }
     }
 
     loadLocalCache();
     refreshAllUI();
     manualCloudRefresh();
-    setInterval(manualCloudRefresh, 8000);
+    setInterval(manualCloudRefresh, 5000);
 
     function openModule(mod) {
         document.getElementById('metro-home').classList.add('hidden');
         document.getElementById('module-workspace').classList.remove('hidden');
-        ['po', 'catalog', 'promo', 'export', 'units'].forEach(m => {
+        ['po', 'catalog', 'promo', 'export', 'units'].forEach(function(m) {
             document.getElementById('section-' + m).classList.toggle('hidden', m !== mod);
         });
         document.getElementById('sub-po').classList.toggle('hidden', mod !== 'po');
@@ -608,11 +606,11 @@
     }
 
     function refreshAllUI() {
-        document.getElementById('home-order-count').innerText = `\({orders.length} Orders`;
+        document.getElementById('home-order-count').innerText = orders.length + ' Orders';
         document.getElementById('order-count').innerText = orders.length;
-        document.getElementById('home-prod-count').innerText = `\){products.length} Items`;
-        document.getElementById('home-promo-count').innerText = `\({promotions.length} Rules`;
-        document.getElementById('home-unit-count').innerText = `\){masterUnits.length} Units`;
+        document.getElementById('home-prod-count').innerText = products.length + ' Items';
+        document.getElementById('home-promo-count').innerText = promotions.length + ' Rules';
+        document.getElementById('home-unit-count').innerText = masterUnits.length + ' Units';
 
         populateDropdowns();
         renderShopCatalog();
@@ -624,41 +622,41 @@
     }
 
     function populateDropdowns() {
-        const groupOpts = groups.map(g => `<option value="\({g}">\){g}</option>`).join('');
-        ['new-prod-group', 'edit-prod-group'].forEach(id => {
+        const groupOpts = groups.map(function(g) { return '<option value="' + g + '">' + g + '</option>'; }).join('');
+        ['new-prod-group', 'edit-prod-group'].forEach(function(id) {
             const el = document.getElementById(id);
             if (el) el.innerHTML = groupOpts;
         });
-        const filterOpts = `<option value="ALL">Group အားလုံး</option>` + groupOpts;
-        ['shop-group-filter', 'cat-filter-group'].forEach(id => {
+        const filterOpts = '<option value="ALL">Group အားလုံး</option>' + groupOpts;
+        ['shop-group-filter', 'cat-filter-group'].forEach(function(id) {
             const el = document.getElementById(id);
             const cur = el ? el.value : 'ALL';
             if (el) { el.innerHTML = filterOpts; el.value = groups.includes(cur) || cur === 'ALL' ? cur : 'ALL'; }
         });
 
-        const promoOpts = `<option value="">-- Promotion မရှိ --</option>` + promotions.filter(p => p.status !== 'INACTIVE').map(p => `<option value="\${p.id}">\({p.itemName} -\){p.rule}</option>`).join('');
-        ['new-prod-promo', 'edit-prod-promo'].forEach(id => {
+        const promoOpts = '<option value="">-- Promotion မရှိ --</option>' + promotions.filter(function(p) { return p.status !== 'INACTIVE'; }).map(function(p) { return '<option value="' + p.id + '">' + p.itemName + ' - ' + p.rule + '</option>'; }).join('');
+        ['new-prod-promo', 'edit-prod-promo'].forEach(function(id) {
             const el = document.getElementById(id);
             if (el) el.innerHTML = promoOpts;
         });
 
         const promoItemSel = document.getElementById('promo-item-select');
         if (promoItemSel) {
-            promoItemSel.innerHTML = `<option value="ALL_SKU">All SKU (ပစ္စည်းအားလုံးအတွက်)</option>` + products.map(p => `<option value="\({p.id}">\){p.name}</option>`).join('');
+            promoItemSel.innerHTML = '<option value="ALL_SKU">All SKU (ပစ္စည်းအားလုံးအတွက်)</option>' + products.map(function(p) { return '<option value="' + p.id + '">' + p.name + '</option>'; }).join('');
         }
 
-        const srSet = [...new Set(orders.map(o => o.srName).filter(Boolean))];
+        const srSet = [...new Set(orders.map(function(o) { return o.srName; }).filter(Boolean))];
         const srSel = document.getElementById('export-sr-filter');
         if (srSel) {
             const curSr = srSel.value;
-            srSel.innerHTML = `<option value="ALL">SR အားလုံး</option>` + srSet.map(s => `<option value="\({s}">\){s}</option>`).join('');
+            srSel.innerHTML = '<option value="ALL">SR အားလုံး</option>' + srSet.map(function(s) { return '<option value="' + s + '">' + s + '</option>'; }).join('');
             srSel.value = srSet.includes(curSr) ? curSr : 'ALL';
         }
 
         const unitSel = document.getElementById('export-unit-filter');
         if (unitSel) {
             const curU = unitSel.value;
-            unitSel.innerHTML = `<option value="ALL">Unit အားလုံး</option>` + masterUnits.map(u => `<option value="\({u}">\){u}</option>`).join('');
+            unitSel.innerHTML = '<option value="ALL">Unit အားလုံး</option>' + masterUnits.map(function(u) { return '<option value="' + u + '">' + u + '</option>'; }).join('');
             unitSel.value = masterUnits.includes(curU) ? curU : 'ALL';
         }
     }
@@ -667,12 +665,8 @@
         const cont = document.getElementById(containerId);
         const row = document.createElement('div');
         row.className = 'unit-row-editor';
-        const opts = masterUnits.map(u => `<option value="\${u}" \({u === unitVal ? 'selected' : ''}>\){u}</option>`).join('');
-        row.innerHTML = `
-            <select class="u-name">\${opts}</select>
-            <input type="number" class="u-price" placeholder="ဈေးနှုန်း (ကျပ်)" value="\${priceVal}">
-            <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">✕</button>
-        `;
+        const opts = masterUnits.map(function(u) { return '<option value="' + u + '"' + (u === unitVal ? ' selected' : '') + '>' + u + '</option>'; }).join('');
+        row.innerHTML = '<select class="u-name">' + opts + '</select><input type="number" class="u-price" placeholder="ဈေးနှုန်း (ကျပ်)" value="' + priceVal + '"><button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">✕</button>';
         cont.appendChild(row);
     }
 
@@ -711,14 +705,14 @@
 
         if (!name) return alert("Product Name ထည့်သွင်းပါ");
         const units = [];
-        document.querySelectorAll('#new-units-container .unit-row-editor').forEach(r => {
+        document.querySelectorAll('#new-units-container .unit-row-editor').forEach(function(r) {
             const u = r.querySelector('.u-name').value;
             const p = Number(r.querySelector('.u-price').value) || 0;
             if (u && p > 0) units.push({ unit: u, price: p });
         });
         if (units.length === 0) return alert("အနည်းဆုံး Unit ၁ ခုနှင့် ဈေးနှုန်း ထည့်သွင်းပါ");
 
-        products.push({ id: 'prod_' + Date.now(), group, name, img: imgData, units, promoId });
+        products.push({ id: 'prod_' + Date.now(), group: group, name: name, img: imgData, units: units, promoId: promoId });
         document.getElementById('new-prod-name').value = '';
         document.getElementById('new-prod-img').value = '';
         imgEl.classList.add('hidden');
@@ -733,27 +727,16 @@
         if (!tbody) return;
         const gf = document.getElementById('cat-filter-group').value;
         const q = document.getElementById('cat-search').value.toLowerCase();
-        const filtered = products.filter(p => (gf === 'ALL' || p.group === gf) && p.name.toLowerCase().includes(q));
-        tbody.innerHTML = filtered.map((p, idx) => {
-            const uText = (p.units || []).map(u => `<span class="badge badge-green">\({u.unit}:\){Number(u.price).toLocaleString()} Ks</span>`).join(' ');
-            const pr = promotions.find(x => x.id === p.promoId);
-            return `<tr>
-                <td>\${idx + 1}</td>
-                <td>\${p.group}</td>
-                <td><strong>\${p.name}</strong></td>
-                <td>\${p.img ? `<img src="${p.img}" class="thumb-img">` : '-'}</td>
-                <td>\${uText}</td>
-                <td>\${pr ? `<span class="badge badge-amber">${pr.rule}</span>` : '-'}</td>
-                <td>
-                    <button class="btn btn-warning btn-sm" onclick="openEditProduct('\${p.id}')">ပြင်ရန်</button>
-                    <button class="btn btn-danger btn-sm" onclick="deleteProduct('\${p.id}')">ဖျက်ရန်</button>
-                </td>
-            </tr>`;
+        const filtered = products.filter(function(p) { return (gf === 'ALL' || p.group === gf) && p.name.toLowerCase().includes(q); });
+        tbody.innerHTML = filtered.map(function(p, idx) {
+            const uText = (p.units || []).map(function(u) { return '<span class="badge badge-green">' + u.unit + ': ' + Number(u.price).toLocaleString() + ' Ks</span>'; }).join(' ');
+            const pr = promotions.find(function(x) { return x.id === p.promoId; });
+            return '<tr><td>' + (idx + 1) + '</td><td>' + p.group + '</td><td><strong>' + p.name + '</strong></td><td>' + (p.img ? '<img src="' + p.img + '" class="thumb-img">' : '-') + '</td><td>' + uText + '</td><td>' + (pr ? '<span class="badge badge-amber">' + pr.rule + '</span>' : '-') + '</td><td><button class="btn btn-warning btn-sm" onclick="openEditProduct(\'' + p.id + '\')">ပြင်ရန်</button> <button class="btn btn-danger btn-sm" onclick="deleteProduct(\'' + p.id + '\')">ဖျက်ရန်</button></td></tr>';
         }).join('');
     }
 
     function openEditProduct(id) {
-        const p = products.find(x => x.id === id);
+        const p = products.find(function(x) { return x.id === id; });
         if (!p) return;
         document.getElementById('edit-prod-id').value = p.id;
         document.getElementById('edit-prod-group').value = p.group;
@@ -763,16 +746,16 @@
         if (p.img) { imgEl.src = p.img; imgEl.classList.remove('hidden'); } else { imgEl.classList.add('hidden'); }
         const cont = document.getElementById('edit-units-container');
         cont.innerHTML = '';
-        (p.units || []).forEach(u => addUnitRow('edit-units-container', u.unit, u.price));
+        (p.units || []).forEach(function(u) { addUnitRow('edit-units-container', u.unit, u.price); });
         document.getElementById('edit-product-modal').classList.remove('hidden');
     }
 
     function saveEditedProduct() {
         const id = document.getElementById('edit-prod-id').value;
-        const idx = products.findIndex(x => x.id === id);
+        const idx = products.findIndex(function(x) { return x.id === id; });
         if (idx === -1) return;
         const units = [];
-        document.querySelectorAll('#edit-units-container .unit-row-editor').forEach(r => {
+        document.querySelectorAll('#edit-units-container .unit-row-editor').forEach(function(r) {
             const u = r.querySelector('.u-name').value;
             const p = Number(r.querySelector('.u-price').value) || 0;
             if (u && p > 0) units.push({ unit: u, price: p });
@@ -784,7 +767,7 @@
             name: document.getElementById('edit-prod-name').value.trim(),
             promoId: document.getElementById('edit-prod-promo').value,
             img: !imgEl.classList.contains('hidden') ? imgEl.src : products[idx].img,
-            units
+            units: units
         };
         closeModal('edit-product-modal');
         pushToCloud();
@@ -792,13 +775,13 @@
 
     function deleteProduct(id) {
         if (!confirm("ဒီပစ္စည်းကို ဖျက်မှာ သေချာပါသလား?")) return;
-        products = products.filter(x => x.id !== id);
+        products = products.filter(function(x) { return x.id !== id; });
         pushToCloud();
     }
 
     function autoFillPromoItemInfo() {
         const val = document.getElementById('promo-item-select').value;
-        const p = products.find(x => x.id === val);
+        const p = products.find(function(x) { return x.id === val; });
         if (p) {
             document.getElementById('promo-pack-info').value = p.name;
             if (p.units && p.units[0]) document.getElementById('promo-price-info').value = p.units[0].price.toLocaleString() + " Ks";
@@ -820,7 +803,7 @@
         const status = document.getElementById('promo-status').value;
         if (!rule) return alert("Promotion Rule ထည့်သွင်းပါ");
 
-        promotions.push({ id: 'promo_' + Date.now(), targetId, itemName, packInfo, priceInfo, rule, minCtn, discPct, status });
+        promotions.push({ id: 'promo_' + Date.now(), targetId: targetId, itemName: itemName, packInfo: packInfo, priceInfo: priceInfo, rule: rule, minCtn: minCtn, discPct: discPct, status: status });
         document.getElementById('promo-rule-text').value = '';
         pushToCloud();
         alert("✅ Promotion ထည့်သွင်းပြီးပါပြီ!");
@@ -829,27 +812,18 @@
     function renderPromoTable() {
         const tbody = document.getElementById('promo-table-tbody');
         if (!tbody) return;
-        tbody.innerHTML = promotions.map((pr, idx) => `<tr>
-            <td>\${idx + 1}</td>
-            <td><strong>\${pr.itemName}</strong></td>
-            <td>\${pr.packInfo || '-'}</td>
-            <td>\${pr.priceInfo || '-'}</td>
-            <td><span class="badge badge-amber">\${pr.rule}</span></td>
-            <td><button class="btn btn-sm \${pr.status === 'ACTIVE' ? 'btn-success' : 'btn-outline'}" onclick="togglePromoStatus('\({pr.id}')">\){pr.status === 'ACTIVE' ? '🟢 Active' : '⚪ Off'}</button></td>
-            <td>
-                <button class="btn btn-warning btn-sm" onclick="openEditPromo('\${pr.id}')">ပြင်ရန်</button>
-                <button class="btn btn-danger btn-sm" onclick="deletePromo('\${pr.id}')">ဖျက်ရန်</button>
-            </td>
-        </tr>`).join('');
+        tbody.innerHTML = promotions.map(function(pr, idx) {
+            return '<tr><td>' + (idx + 1) + '</td><td><strong>' + pr.itemName + '</strong></td><td>' + (pr.packInfo || '-') + '</td><td>' + (pr.priceInfo || '-') + '</td><td><span class="badge badge-amber">' + pr.rule + '</span></td><td><button class="btn btn-sm ' + (pr.status === 'ACTIVE' ? 'btn-success' : 'btn-outline') + '" onclick="togglePromoStatus(\'' + pr.id + '\')">' + (pr.status === 'ACTIVE' ? '🟢 Active' : '⚪ Off') + '</button></td><td><button class="btn btn-warning btn-sm" onclick="openEditPromo(\'' + pr.id + '\')">ပြင်ရန်</button> <button class="btn btn-danger btn-sm" onclick="deletePromo(\'' + pr.id + '\')">ဖျက်ရန်</button></td></tr>';
+        }).join('');
     }
 
     function togglePromoStatus(id) {
-        const pr = promotions.find(x => x.id === id);
+        const pr = promotions.find(function(x) { return x.id === id; });
         if (pr) { pr.status = pr.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE'; pushToCloud(); }
     }
 
     function openEditPromo(id) {
-        const pr = promotions.find(x => x.id === id);
+        const pr = promotions.find(function(x) { return x.id === id; });
         if (!pr) return;
         document.getElementById('edit-promo-id').value = pr.id;
         document.getElementById('edit-promo-item').value = pr.itemName;
@@ -863,7 +837,7 @@
 
     function saveEditedPromo() {
         const id = document.getElementById('edit-promo-id').value;
-        const idx = promotions.findIndex(x => x.id === id);
+        const idx = promotions.findIndex(function(x) { return x.id === id; });
         if (idx === -1) return;
         promotions[idx] = {
             ...promotions[idx],
@@ -880,7 +854,7 @@
 
     function deletePromo(id) {
         if (!confirm("ဒီ Promotion ကို ဖျက်မှာ သေချာပါသလား?")) return;
-        promotions = promotions.filter(x => x.id !== id);
+        promotions = promotions.filter(function(x) { return x.id !== id; });
         pushToCloud();
     }
 
@@ -893,7 +867,7 @@
     }
 
     function removeMasterUnit(u) {
-        masterUnits = masterUnits.filter(x => x !== u);
+        masterUnits = masterUnits.filter(function(x) { return x !== u; });
         pushToCloud();
     }
 
@@ -906,15 +880,15 @@
     }
 
     function removeGroup(g) {
-        groups = groups.filter(x => x !== g);
+        groups = groups.filter(function(x) { return x !== g; });
         pushToCloud();
     }
 
     function renderUnitAndGroupSettings() {
         const uBox = document.getElementById('master-unit-list');
-        if (uBox) uBox.innerHTML = masterUnits.map(u => `<div style="display:flex; justify-content:space-between; padding:6px 10px; border:1px solid #e2e8f0; border-radius:6px; margin-bottom:6px;"><strong>\${u}</strong><button class="btn btn-danger btn-sm" onclick="removeMasterUnit('\${u}')">ဖြုတ်မည်</button></div>`).join('');
+        if (uBox) uBox.innerHTML = masterUnits.map(function(u) { return '<div style="display:flex; justify-content:space-between; padding:6px 10px; border:1px solid #e2e8f0; border-radius:6px; margin-bottom:6px;"><strong>' + u + '</strong><button class="btn btn-danger btn-sm" onclick="removeMasterUnit(\'' + u + '\')">ဖြုတ်မည်</button></div>'; }).join('');
         const gBox = document.getElementById('group-list-box');
-        if (gBox) gBox.innerHTML = groups.map(g => `<div style="display:flex; justify-content:space-between; padding:6px 10px; border:1px solid #e2e8f0; border-radius:6px; margin-bottom:6px;"><strong>\${g}</strong><button class="btn btn-danger btn-sm" onclick="removeGroup('\${g}')">ဖြုတ်မည်</button></div>`).join('');
+        if (gBox) gBox.innerHTML = groups.map(function(g) { return '<div style="display:flex; justify-content:space-between; padding:6px 10px; border:1px solid #e2e8f0; border-radius:6px; margin-bottom:6px;"><strong>' + g + '</strong><button class="btn btn-danger btn-sm" onclick="removeGroup(\'' + g + '\')">ဖြုတ်မည်</button></div>'; }).join('');
     }
 
     function renderShopCatalog() {
@@ -922,38 +896,32 @@
         if (!list) return;
         const gf = document.getElementById('shop-group-filter').value;
         const q = document.getElementById('search-box').value.toLowerCase();
-        const filtered = products.filter(p => (gf === 'ALL' || p.group === gf) && p.name.toLowerCase().includes(q));
+        const filtered = products.filter(function(p) { return (gf === 'ALL' || p.group === gf) && p.name.toLowerCase().includes(q); });
         if (filtered.length === 0) {
-            list.innerHTML = `<p style="color:#64748b;">Catalog ထဲတွင် ပစ္စည်း မရှိသေးပါ (Catalog Menu မှ အရင်ထည့်ပါ)</p>`;
+            list.innerHTML = '<p style="color:#64748b;">Catalog ထဲတွင် ပစ္စည်း မရှိသေးပါ (Catalog Menu မှ အရင်ထည့်ပါ)</p>';
             return;
         }
-        list.innerHTML = filtered.map(p => {
-            const pr = promotions.find(x => x.id === p.promoId && x.status !== 'INACTIVE');
-            const uOpts = (p.units || []).map((u, idx) => `<option value="\${idx}">\({u.unit} -\){Number(u.price).toLocaleString()} Ks</option>`).join('');
+        list.innerHTML = filtered.map(function(p) {
+            const pr = promotions.find(function(x) { return x.id === p.promoId && x.status !== 'INACTIVE'; });
+            const uOpts = (p.units || []).map(function(u, idx) { return '<option value="' + idx + '">' + u.unit + ' - ' + Number(u.price).toLocaleString() + ' Ks</option>'; }).join('');
             const noImg = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://w3.org" width="200" height="120"><rect width="200" height="120" fill="#e2e8f0"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#64748b" font-size="14">No Image</text></svg>');
-            return `<div class="product-card">
-                <span class="group-pill">\${p.group}</span>
-                <img src="\${p.img || noImg}" class="product-img">
-                <div class="product-title">\({p.name}</div>\){pr ? `<div class="promo-ribbon">🎁 ${pr.rule}</div>` : ''}
-                <select id="sel-unit-\({p.id}" class="unit-select">\){uOpts}</select>
-                <button class="btn btn-primary btn-block btn-sm" onclick="addToCart('\${p.id}')">+ ခြင်းထဲထည့်မည်</button>
-            </div>`;
+            return '<div class="product-card"><span class="group-pill">' + p.group + '</span><img src="' + (p.img || noImg) + '" class="product-img"><div class="product-title">' + p.name + '</div>' + (pr ? '<div class="promo-ribbon">🎁 ' + pr.rule + '</div>' : '') + '<select id="sel-unit-' + p.id + '" class="unit-select">' + uOpts + '</select><button class="btn btn-primary btn-block btn-sm" onclick="addToCart(\'' + p.id + '\')">+ ခြင်းထဲထည့်မည်</button></div>';
         }).join('');
     }
 
     function addToCart(prodId) {
-        const p = products.find(x => x.id === prodId);
+        const p = products.find(function(x) { return x.id === prodId; });
         if (!p) return;
         const uIdx = Number(document.getElementById('sel-unit-' + prodId).value) || 0;
         const uObj = p.units[uIdx];
         if (!uObj) return;
-        const pr = promotions.find(x => x.id === p.promoId && x.status !== 'INACTIVE');
-        const exist = cart.find(c => c.prodId === prodId && c.unit === uObj.unit);
+        const pr = promotions.find(function(x) { return x.id === p.promoId && x.status !== 'INACTIVE'; });
+        const exist = cart.find(function(c) { return c.prodId === prodId && c.unit === uObj.unit; });
         if (exist) {
             exist.qty += 1;
             exist.amt = exist.qty * exist.unitPrice;
         } else {
-            cart.push({ prodId, name: p.name, unit: uObj.unit, unitPrice: Number(uObj.price), qty: 1, amt: Number(uObj.price), promoText: pr ? pr.rule : '' });
+            cart.push({ prodId: prodId, name: p.name, unit: uObj.unit, unitPrice: Number(uObj.price), qty: 1, amt: Number(uObj.price), promoText: pr ? pr.rule : '' });
         }
         renderCart();
     }
@@ -973,15 +941,4 @@
         const totalEl = document.getElementById('cart-total');
         const noticeEl = document.getElementById('auto-promo-notice');
         if (cart.length === 0) {
-            box.innerHTML = `<p style="color:#64748b; font-size:0.88rem;">ပစ္စည်း မရွေးရသေးပါ</p>`;
-            totalEl.innerText = "0";
-            noticeEl.classList.add('hidden');
-            return;
-        }
-        box.innerHTML = cart.map((c, idx) => `
-            <div class="cart-item">
-                <div style="flex:1;">
-                    <div style="font-weight:600;">\${c.name}</div>
-                    <div style="font-size:0.8rem; color:#083c4c;">Unit: <strong>\({c.unit}</strong> |\){c.unitPrice.toLocaleString()} Ks × \({c.qty} = <strong>\){c.amt.toLocaleString()} Ks</strong></div>
-                </div>
-                <div class="qty-controls
+            box.innerHTML = '<p style="color:#64748b; font-size:0.88rem;">ပစ္စည်း မရ
