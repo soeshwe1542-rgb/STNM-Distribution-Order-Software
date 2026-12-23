@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Say Tanar Moe Distribution - Management System</title>
+<title>Say Tanar Moe Distribution - ERP System</title>
 <style>
 :root{--metro-bg:#083c4c;--bg:#f1f5f9;--card:#fff;--text:#0f172a}
 *{box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
@@ -11,7 +11,7 @@ body{margin:0;background:var(--bg);color:var(--text)}
 #metro-home{min-height:100vh;background:var(--metro-bg);color:#fff;padding:36px 5%;display:flex;flex-direction:column;justify-content:space-between}
 .metro-top-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
 .metro-brand{font-size:1.9rem;font-weight:300;margin:0}
-.status-badge{background:#10b981;color:#fff;padding:5px 14px;border-radius:20px;font-size:.8rem;font-weight:700}
+.status-pill{background:rgba(16,185,129,.2);border:1px solid #10b981;color:#a7f3d0;padding:4px 12px;border-radius:20px;font-size:.78rem;font-weight:600}
 .metro-grid{display:grid;grid-template-columns:repeat(3,minmax(220px,290px));gap:14px;margin:30px 0}
 @media(max-width:850px){.metro-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:520px){.metro-grid{grid-template-columns:1fr}}
@@ -46,10 +46,24 @@ body{margin:0;background:var(--bg);color:var(--text)}
 .product-img{width:100%;height:115px;object-fit:cover;border-radius:6px;background:#e2e8f0}
 .product-title{font-weight:600;margin:8px 0 6px;font-size:.88rem;line-height:1.3}
 .unit-select{width:100%;padding:6px;margin-bottom:8px;border:1px solid #94a3b8;border-radius:5px;font-size:.84rem;background:#f8fafc;font-weight:600;color:#083c4c}
-.btn{border:none;padding:9px 14px;border-radius:6px;cursor:pointer;font-weight:600;font-size:.86rem;display:inline-flex;align-items:center;justify-content:center;gap:5px}
-.btn-block{width:100%}.btn-primary{background:#2672ec;color:#fff}.btn-success{background:#00731e;color:#fff}.btn-warning{background:#d97706;color:#fff}.btn-danger{background:#dc2626;color:#fff}.btn-outline{background:#fff;border:1px solid #cbd5e1;color:var(--text)}.btn-sm{padding:5px 9px;font-size:.78rem}
+.btn{border:none;padding:8px 12px;border-radius:6px;cursor:pointer;font-weight:600;font-size:.84rem;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.btn-block{width:100%}.btn-primary{background:#2672ec;color:#fff}.btn-success{background:#00731e;color:#fff}.btn-warning{background:#d97706;color:#fff}.btn-danger{background:#dc2626;color:#fff}.btn-outline{background:#fff;border:1px solid #cbd5e1;color:var(--text)}.btn-sm{padding:5px 8px;font-size:.78rem}
 input,select{width:100%;padding:8px 10px;margin-bottom:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:.86rem;background:#fff}
 label{display:block;font-size:.8rem;font-weight:600;color:#475569;margin-bottom:4px}
+.combo-wrap{position:relative;display:flex;gap:4px;align-items:center;margin-bottom:10px}
+.combo-wrap input{margin-bottom:0;flex:1}
+.combo-list{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #94a3b8;border-radius:6px;max-height:210px;overflow-y:auto;z-index:150;box-shadow:0 6px 16px rgba(0,0,0,.15)}
+.combo-item{padding:8px 10px;cursor:pointer;border-bottom:1px solid #f1f5f9;font-size:.85rem;display:flex;justify-content:space-between;align-items:center}
+.combo-item:hover{background:#eff6ff;color:#1d4ed8}
+.sr-box-wrap{position:relative;margin-bottom:10px}
+.sr-box-btn{width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;text-align:left;cursor:pointer;font-size:.85rem;display:flex;justify-content:space-between;align-items:center}
+.sr-dropdown{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #94a3b8;border-radius:6px;max-height:220px;overflow-y:auto;z-index:150;padding:6px;box-shadow:0 6px 16px rgba(0,0,0,.15)}
+.sr-chk-row{display:flex;align-items:center;gap:8px;padding:6px 8px;cursor:pointer;border-radius:4px;font-size:.85rem}
+.sr-chk-row:hover{background:#f1f5f9}
+.sr-chk-row input{width:auto;margin:0}
+.cal-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.cal-chip{background:#e2e8f0;border:none;padding:5px 10px;border-radius:14px;font-size:.78rem;font-weight:600;cursor:pointer;color:#334155}
+.cal-chip.active{background:#083c4c;color:#fff}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:.84rem;background:#fff}
 th,td{border:1px solid #e2e8f0;padding:8px 10px;text-align:left;vertical-align:middle}
@@ -74,7 +88,7 @@ th{background:#f8fafc;font-weight:700;color:#1e293b;white-space:nowrap}
 <div id="metro-home">
   <div class="metro-top-bar">
     <h1 class="metro-brand">Say Tanar Moe Distribution</h1>
-    <span id="sync-status" class="status-badge">🟡 Connecting...</span>
+    <span id="sync-status" class="status-pill">● Cloud Synced</span>
   </div>
   <div class="metro-grid">
     <div class="tile tile-blue" onclick="openModule('po')">
@@ -101,9 +115,9 @@ th{background:#f8fafc;font-weight:700;color:#1e293b;white-space:nowrap}
       <div class="tile-icon">⚖️</div>
       <div class="tile-label">Unit & Group Settings</div>
     </div>
-    <div class="tile tile-teal" onclick="manualCloudRefresh()">
-      <div class="tile-icon">🔄</div>
-      <div class="tile-label">Auto Sync Active</div>
+    <div class="tile tile-teal" onclick="openModule('po');switchPoSub('live-orders')">
+      <div class="tile-icon">📋</div>
+      <div class="tile-label">Live Order Dashboard</div>
     </div>
   </div>
   <div class="metro-footer">
@@ -120,7 +134,7 @@ th{background:#f8fafc;font-weight:700;color:#1e293b;white-space:nowrap}
       <button class="home-back-btn" onclick="goHome()">⬅️ Menu (Home)</button>
       <h2 class="module-heading" id="current-module-title">PO Menu</h2>
     </div>
-    <span id="inner-sync-status" class="status-badge">🟢 Auto Sync Active</span>
+    <span id="inner-sync-status" class="status-pill">● Cloud Synced</span>
   </div>
   <div id="sub-po" class="sub-bar">
     <button id="subbtn-order-take" class="sub-btn active" onclick="switchPoSub('order-take')">📝 Order ကောက်ရန်</button>
@@ -131,8 +145,20 @@ th{background:#f8fafc;font-weight:700;color:#1e293b;white-space:nowrap}
       <div id="po-order-take" class="grid-layout">
         <div>
           <div class="form-grid" style="margin-bottom:6px;">
-            <select id="shop-group-filter" onchange="renderShopCatalog()"><option value="ALL">📂 Group အားလုံး</option></select>
-            <input type="text" id="search-box" placeholder="🔍 ပစ္စည်းအမည် ရှာရန်..." onkeyup="renderShopCatalog()">
+            <div>
+              <label>Group ရွေးရန် / ရိုက်ရှာရန် (+ တပ် / ✏️ ပြင် / 🗑️ ဖြုတ်)</label>
+              <div class="combo-wrap">
+                <input type="text" id="po-group-search" placeholder="📂 Group အားလုံး (ရိုက်ရှာရန်)..." onfocus="openGroupBox('po')" oninput="filterGroupBox('po')">
+                <button type="button" class="btn btn-success btn-sm" title="Group အသစ်တပ်မည်" onclick="quickAddGroup('po-group-search')">+</button>
+                <button type="button" class="btn btn-warning btn-sm" title="Group ပြင်မည်" onclick="quickEditGroup('po-group-search')">✏️</button>
+                <button type="button" class="btn btn-danger btn-sm" title="Group ဖြုတ်မည်" onclick="quickDeleteGroup('po-group-search')">🗑️</button>
+                <div id="po-group-list" class="combo-list hidden"></div>
+              </div>
+            </div>
+            <div>
+              <label>ပစ္စည်းအမည် ရှာရန်</label>
+              <input type="text" id="search-box" placeholder="🔍 ပစ္စည်းအမည် ရိုက်ရှာပါ..." onkeyup="renderShopCatalog()">
+            </div>
           </div>
           <div class="catalog-grid" id="catalog-list"></div>
         </div>
@@ -170,8 +196,17 @@ th{background:#f8fafc;font-weight:700;color:#1e293b;white-space:nowrap}
           <button class="btn btn-outline btn-sm" onclick="openModule('units')">⚖️ Unit & Group Settings</button>
         </div>
         <div class="form-grid">
-          <div><label>Group *</label><select id="new-prod-group"></select></div>
-          <div><label>Product Name *</label><input type="text" id="new-prod-name" placeholder="ပစ္စည်းအမည်"></div>
+          <div>
+            <label>Group (ရိုက်ထည့်/ရွေးချယ် + / ✏️ / 🗑️) *</label>
+            <div class="combo-wrap">
+              <input type="text" id="new-prod-group" placeholder="Group ရိုက်ပါ သို့မဟုတ် Box မှရွေးပါ" onfocus="openGroupBox('cat')" oninput="filterGroupBox('cat')">
+              <button type="button" class="btn btn-success btn-sm" onclick="quickAddGroup('new-prod-group')">+</button>
+              <button type="button" class="btn btn-warning btn-sm" onclick="quickEditGroup('new-prod-group')">✏️</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="quickDeleteGroup('new-prod-group')">🗑️</button>
+              <div id="cat-group-list" class="combo-list hidden"></div>
+            </div>
+          </div>
+          <div><label>Product Name *</label><input type="text" id="new-prod-name" placeholder="ပစ္စည်းအမည် ရိုက်ထည့်ပါ"></div>
           <div><label>Product ပုံ</label><input type="file" id="new-prod-img" accept="image/*" onchange="previewImage(this,'new-img-preview')"><img id="new-img-preview" class="thumb-img hidden"></div>
           <div><label>Promotion</label><select id="new-prod-promo"></select></div>
         </div>
@@ -193,9 +228,19 @@ th{background:#f8fafc;font-weight:700;color:#1e293b;white-space:nowrap}
       <div class="panel">
         <div class="panel-header"><h3 class="panel-title">🎁 Promotion အသစ်တပ်ရန်</h3></div>
         <div class="form-grid">
-          <div><label>Item Description *</label><select id="promo-item-select" onchange="autoFillPromoItemInfo()"><option value="ALL_SKU">All SKU (ပစ္စည်းအားလုံး)</option></select></div>
-          <div><label>(Pcs x PKT x CTN)</label><input type="text" id="promo-pack-info"></div>
-          <div><label>Price</label><input type="text" id="promo-price-info"></div>
+          <div>
+            <label>Item Description (ရိုက်ရှာရန် / Box မှရွေးရန် + / ✏️ / 🗑️) *</label>
+            <div class="combo-wrap">
+              <input type="text" id="promo-item-search" placeholder="All SKU သို့မဟုတ် ပစ္စည်းအမည် ရိုက်ရှာပါ..." onfocus="openPromoItemBox()" oninput="filterPromoItemBox()">
+              <input type="hidden" id="promo-item-id" value="ALL_SKU">
+              <button type="button" class="btn btn-success btn-sm" title="Catalog ထဲ ပစ္စည်းအသစ်ထည့်မည်" onclick="openModule('catalog')">+</button>
+              <button type="button" class="btn btn-warning btn-sm" title="ရွေးထားသော ပစ္စည်းပြင်မည်" onclick="quickEditPromoTarget()">✏️</button>
+              <button type="button" class="btn btn-danger btn-sm" title="ရွေးထားသော ပစ္စည်းဖျက်မည်" onclick="quickDeletePromoTarget()">🗑️</button>
+              <div id="promo-item-list" class="combo-list hidden"></div>
+            </div>
+          </div>
+          <div><label>(Pcs x PKT x CTN)</label><input type="text" id="promo-pack-info" placeholder="ဥပမာ - 20.Pcs x 20.Pkt x 1.Ctn"></div>
+          <div><label>Price</label><input type="text" id="promo-price-info" placeholder="ဥပမာ - 72,000 Ks"></div>
           <div><label>Promotion Rule *</label><input type="text" id="promo-rule-text" placeholder="Buy 10 Ctn > Get 10%"></div>
         </div>
         <div class="form-grid">
@@ -214,8 +259,26 @@ th{background:#f8fafc;font-weight:700;color:#1e293b;white-space:nowrap}
     <div id="section-export" class="hidden">
       <div class="panel">
         <div class="panel-header"><h3 class="panel-title">📤 Order Export</h3><button class="btn btn-success" onclick="exportCleanCSV()">📥 Excel (CSV) ဒေါင်းလုဒ်</button></div>
+        
+        <label>📅 Calendar ရက်စွဲ အမျိုးမျိုး ရွေးချယ်ရန်</label>
+        <div class="cal-bar">
+          <button type="button" class="cal-chip active" onclick="setCalPreset('ALL',this)">All Dates (အားလုံး)</button>
+          <button type="button" class="cal-chip" onclick="setCalPreset('TODAY',this)">Today (ဒီနေ့)</button>
+          <button type="button" class="cal-chip" onclick="setCalPreset('YESTERDAY',this)">Yesterday (မနေ့က)</button>
+          <button type="button" class="cal-chip" onclick="setCalPreset('WEEK',this)">This Week (ဒီအပတ်)</button>
+          <button type="button" class="cal-chip" onclick="setCalPreset('MONTH',this)">This Month (ဒီလ)</button>
+        </div>
+
         <div class="form-grid">
-          <div><label>SR Filter</label><select id="export-sr-filter" onchange="renderExportPreview()"><option value="ALL">SR အားလုံး</option></select></div>
+          <div><label>From Date (စတင်ရက်)</label><input type="date" id="export-date-from" onchange="renderExportPreview()"></div>
+          <div><label>To Date (ပြီးဆုံးရက်)</label><input type="date" id="export-date-to" onchange="renderExportPreview()"></div>
+          <div>
+            <label>SR ရွေးချယ်ရန် (Box ဖွင့်ပြီး အမှန်ခြစ်ပါ)</label>
+            <div class="sr-box-wrap">
+              <button type="button" class="sr-box-btn" onclick="toggleSrDropdown()"><span id="sr-selected-label">SR အားလုံး (All SR)</span><span>▼</span></button>
+              <div id="sr-checkbox-list" class="sr-dropdown hidden"></div>
+            </div>
+          </div>
           <div><label>Unit Filter</label><select id="export-unit-filter" onchange="renderExportPreview()"><option value="ALL">Unit အားလုံး</option></select></div>
         </div>
         <div class="table-wrap"><table><thead><tr><th>Date/Time</th><th>SR</th><th>Shop</th><th>Township</th><th>Phone</th><th>Item</th><th>Unit</th><th>Qty</th><th>Amt</th><th>Remark</th></tr></thead><tbody id="export-preview-tbody"></tbody></table></div>
@@ -279,7 +342,7 @@ function updateMetroClock(){
 }
 setInterval(updateMetroClock,1000);updateMetroClock();
 
-function setSyncBadge(t,b,c){['sync-status','inner-sync-status'].forEach(function(id){const e=document.getElementById(id);if(e){e.innerText=t;e.style.background=b;e.style.color=c;}});}
+function setSyncBadge(t){['sync-status','inner-sync-status'].forEach(function(id){const e=document.getElementById(id);if(e)e.innerText=t;});}
 
 function saveLocalCache(){
   localStorage.setItem('stnm_products',JSON.stringify(products));
@@ -298,12 +361,12 @@ function loadLocalCache(){
 }
 
 async function pushToCloud(){
-  saveLocalCache();refreshAllUI();setSyncBadge("🟡 Saving...","#eab308","#000");
+  saveLocalCache();refreshAllUI();setSyncBadge("● Saving...");
   try{
     const cleanOrders=orders.filter(function(o){return !window._deletedOrderIds.has(o.id);});
     await fetch(GSCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({products:products,orders:cleanOrders,promotions:promotions,masterUnits:masterUnits,groups:groups,updatedAt:Date.now()})});
-    setSyncBadge("🟢 Auto Sync Active","#10b981","#fff");
-  }catch(e){setSyncBadge("🔴 Sync Error","#dc2626","#fff");}
+    setSyncBadge("● Cloud Synced");
+  }catch(e){setSyncBadge("● Sync Error");}
 }
 
 async function manualCloudRefresh(){
@@ -319,8 +382,8 @@ async function manualCloudRefresh(){
       if(Array.isArray(d.groups)&&d.groups.length)groups=d.groups;
       saveLocalCache();refreshAllUI();
     }
-    setSyncBadge("🟢 Auto Sync Active","#10b981","#fff");
-  }catch(e){setSyncBadge("🔴 Offline","#dc2626","#fff");}
+    setSyncBadge("● Cloud Synced");
+  }catch(e){setSyncBadge("● Offline");}
 }
 
 loadLocalCache();refreshAllUI();manualCloudRefresh();setInterval(manualCloudRefresh,5000);
@@ -352,19 +415,135 @@ function refreshAllUI(){
 }
 function populateDropdowns(){
   const gOpts=groups.map(function(g){return '<option value="'+g+'">'+g+'</option>';}).join('');
-  ['new-prod-group','edit-prod-group'].forEach(function(id){const e=document.getElementById(id);if(e)e.innerHTML=gOpts;});
-  const fOpts='<option value="ALL">Group အားလုံး</option>'+gOpts;
-  ['shop-group-filter','cat-filter-group'].forEach(function(id){const e=document.getElementById(id);if(e){const c=e.value;e.innerHTML=fOpts;e.value=groups.includes(c)||c==='ALL'?c:'ALL';}});
+  const eg=document.getElementById('edit-prod-group');if(eg)eg.innerHTML=gOpts;
+  const cf=document.getElementById('cat-filter-group');if(cf){const c=cf.value;cf.innerHTML='<option value="ALL">Group အားလုံး</option>'+gOpts;cf.value=groups.includes(c)||c==='ALL'?c:'ALL';}
   const pOpts='<option value="">-- Promotion မရှိ --</option>'+promotions.filter(function(p){return p.status!=='INACTIVE';}).map(function(p){return '<option value="'+p.id+'">'+p.itemName+' - '+p.rule+'</option>';}).join('');
   ['new-prod-promo','edit-prod-promo'].forEach(function(id){const e=document.getElementById(id);if(e)e.innerHTML=pOpts;});
-  const pi=document.getElementById('promo-item-select');
-  if(pi)pi.innerHTML='<option value="ALL_SKU">All SKU (ပစ္စည်းအားလုံး)</option>'+products.map(function(p){return '<option value="'+p.id+'">'+p.name+'</option>';}).join('');
   const srs=[...new Set(orders.map(function(o){return o.srName;}).filter(Boolean))];
-  const ss=document.getElementById('export-sr-filter');
-  if(ss){const c=ss.value;ss.innerHTML='<option value="ALL">SR အားလုံး</option>'+srs.map(function(s){return '<option value="'+s+'">'+s+'</option>';}).join('');ss.value=srs.includes(c)?c:'ALL';}
+  const srBox=document.getElementById('sr-checkbox-list');
+  if(srBox){
+    const prevChecked=[...srBox.querySelectorAll('input:checked')].map(function(cb){return cb.value;});
+    if(srs.length===0){srBox.innerHTML='<div style="padding:8px;color:#64748b;font-size:.82rem;">SR စာရင်း မရှိသေးပါ</div>';}
+    else{
+      srBox.innerHTML='<div style="display:flex;justify-content:space-between;padding:4px 8px;border-bottom:1px solid #e2e8f0;"><button type="button" class="btn btn-outline btn-sm" onclick="selectAllSr(true)">အားလုံးရွေး</button><button type="button" class="btn btn-outline btn-sm" onclick="selectAllSr(false)">အားလုံးဖြုတ်</button></div>'+srs.map(function(s){
+        const chk=prevChecked.includes(s)?' checked':'';
+        return '<label class="sr-chk-row"><input type="checkbox" value="'+s+'"'+chk+' onchange="onSrCheckChange()"> <span>'+s+'</span></label>';
+      }).join('');
+    }
+  }
   const us=document.getElementById('export-unit-filter');
   if(us){const c=us.value;us.innerHTML='<option value="ALL">Unit အားလုံး</option>'+masterUnits.map(function(u){return '<option value="'+u+'">'+u+'</option>';}).join('');us.value=masterUnits.includes(c)?c:'ALL';}
 }
+
+document.addEventListener('click',function(e){
+  if(!e.target.closest('.combo-wrap')){
+    ['po-group-list','cat-group-list','promo-item-list'].forEach(function(id){const el=document.getElementById(id);if(el)el.classList.add('hidden');});
+  }
+  if(!e.target.closest('.sr-box-wrap')){
+    const sl=document.getElementById('sr-checkbox-list');if(sl)sl.classList.add('hidden');
+  }
+});
+
+function openGroupBox(ctx){filterGroupBox(ctx);document.getElementById(ctx+'-group-list').classList.remove('hidden');}
+function filterGroupBox(ctx){
+  const inp=document.getElementById(ctx==='po'?'po-group-search':'new-prod-group');
+  const box=document.getElementById(ctx+'-group-list');
+  const q=(inp.value||'').toLowerCase();
+  const matched=groups.filter(function(g){return g.toLowerCase().includes(q);});
+  let html=ctx==='po'?'<div class="combo-item" onclick="pickGroup(\'po\',\'\')"><strong>📂 Group အားလုံး</strong></div>':'';
+  html+=matched.map(function(g){return '<div class="combo-item" onclick="pickGroup(\''+ctx+'\',\''+g.replace(/'/g,"\\'")+'\')"><span>'+g+'</span><span style="font-size:.75rem;color:#64748b;">ရွေးရန်</span></div>';}).join('');
+  if(matched.length===0&&q)html+='<div class="combo-item" onclick="quickAddGroup(\''+inp.id+'\')"><span>➕ "'+inp.value+'" အသစ်တပ်မည်</span></div>';
+  box.innerHTML=html;box.classList.remove('hidden');
+  if(ctx==='po')renderShopCatalog();
+}
+function pickGroup(ctx,val){
+  const inp=document.getElementById(ctx==='po'?'po-group-search':'new-prod-group');
+  inp.value=val;
+  document.getElementById(ctx+'-group-list').classList.add('hidden');
+  if(ctx==='po')renderShopCatalog();
+}
+function quickAddGroup(inpId){
+  const inp=document.getElementById(inpId);
+  let val=(inp&&inp.value.trim())||prompt("Group အမည်အသစ် ရိုက်ထည့်ပါ:");
+  if(!val)return;
+  if(!groups.includes(val)){groups.push(val);pushToCloud();alert("✅ Group အသစ် ("+val+") တပ်ပြီးပါပြီ!");}
+  if(inp)inp.value=val;
+  renderShopCatalog();
+}
+function quickEditGroup(inpId){
+  const inp=document.getElementById(inpId),oldVal=inp?inp.value.trim():"";
+  if(!oldVal||!groups.includes(oldVal))return alert("ပြင်လိုသော Group ကို Box ထဲတွင် အရင်ရွေးပါ");
+  const newVal=prompt("Group နာမည် ပြင်ဆင်ရန်:",oldVal);
+  if(!newVal||newVal.trim()===oldVal)return;
+  groups=groups.map(function(g){return g===oldVal?newVal.trim():g;});
+  products.forEach(function(p){if(p.group===oldVal)p.group=newVal.trim();});
+  if(inp)inp.value=newVal.trim();
+  pushToCloud();
+}
+function quickDeleteGroup(inpId){
+  const inp=document.getElementById(inpId),val=inp?inp.value.trim():"";
+  if(!val||!groups.includes(val))return alert("ဖြုတ်လိုသော Group ကို Box ထဲတွင် အရင်ရွေးပါ");
+  if(!confirm("Group ("+val+") ကို ဖြုတ်ပစ်မှာ သေချာပါသလား?"))return;
+  groups=groups.filter(function(g){return g!==val;});
+  if(inp)inp.value="";
+  pushToCloud();
+}
+
+function openPromoItemBox(){filterPromoItemBox();document.getElementById('promo-item-list').classList.remove('hidden');}
+function filterPromoItemBox(){
+  const inp=document.getElementById('promo-item-search'),box=document.getElementById('promo-item-list');
+  const q=(inp.value||'').toLowerCase();
+  let html='<div class="combo-item" onclick="pickPromoItem(\'ALL_SKU\',\'All SKU (ပစ္စည်းအားလုံး)\')"><strong>All SKU (ပစ္စည်းအားလုံး)</strong></div>';
+  products.filter(function(p){return p.name.toLowerCase().includes(q)||p.group.toLowerCase().includes(q);}).forEach(function(p){
+    html+='<div class="combo-item" onclick="pickPromoItem(\''+p.id+'\',\''+p.name.replace(/'/g,"\\'")+'\')"><span><strong>['+p.group+']</strong> '+p.name+'</span></div>';
+  });
+  box.innerHTML=html;box.classList.remove('hidden');
+}
+function pickPromoItem(id,name){
+  document.getElementById('promo-item-id').value=id;
+  document.getElementById('promo-item-search').value=name;
+  document.getElementById('promo-item-list').classList.add('hidden');
+  const p=products.find(function(x){return x.id===id;});
+  if(p){document.getElementById('promo-pack-info').value=p.name;if(p.units&&p.units[0])document.getElementById('promo-price-info').value=p.units[0].price.toLocaleString()+" Ks";}
+  else{document.getElementById('promo-pack-info').value="All SKU";document.getElementById('promo-price-info').value="-";}
+}
+function quickEditPromoTarget(){
+  const id=document.getElementById('promo-item-id').value;
+  if(!id||id==='ALL_SKU')return alert("ပြင်လိုသော ပစ္စည်းကို Item Description Box မှ အရင်ရွေးပါ");
+  openEditProduct(id);
+}
+function quickDeletePromoTarget(){
+  const id=document.getElementById('promo-item-id').value;
+  if(!id||id==='ALL_SKU')return alert("ဖျက်လိုသော ပစ္စည်းကို Item Description Box မှ အရင်ရွေးပါ");
+  deleteProduct(id);
+  document.getElementById('promo-item-id').value='ALL_SKU';document.getElementById('promo-item-search').value='';
+}
+
+function toggleSrDropdown(){document.getElementById('sr-checkbox-list').classList.toggle('hidden');}
+function selectAllSr(state){
+  document.querySelectorAll('#sr-checkbox-list input[type=checkbox]').forEach(function(cb){cb.checked=state;});
+  onSrCheckChange();
+}
+function onSrCheckChange(){
+  const checked=[...document.querySelectorAll('#sr-checkbox-list input:checked')].map(function(cb){return cb.value;});
+  const lbl=document.getElementById('sr-selected-label');
+  if(lbl)lbl.innerText=checked.length===0?'SR အားလုံး (All SR)':checked.join(', ');
+  renderExportPreview();
+}
+
+function setCalPreset(type,btn){
+  document.querySelectorAll('.cal-chip').forEach(function(b){b.classList.remove('active');});
+  if(btn)btn.classList.add('active');
+  const df=document.getElementById('export-date-from'),dt=document.getElementById('export-date-to');
+  const now=new Date(),fmt=function(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+  if(type==='ALL'){df.value='';dt.value='';}
+  else if(type==='TODAY'){df.value=fmt(now);dt.value=fmt(now);}
+  else if(type==='YESTERDAY'){let y=new Date(now);y.setDate(now.getDate()-1);df.value=fmt(y);dt.value=fmt(y);}
+  else if(type==='WEEK'){let w=new Date(now);w.setDate(now.getDate()-7);df.value=fmt(w);dt.value=fmt(now);}
+  else if(type==='MONTH'){let m=new Date(now.getFullYear(),now.getMonth(),1);df.value=fmt(m);dt.value=fmt(now);}
+  renderExportPreview();
+}
+
 function addUnitRow(cid,uv='',pv=''){
   const cont=document.getElementById(cid),row=document.createElement('div');row.className='unit-row-editor';
   const opts=masterUnits.map(function(u){return '<option value="'+u+'"'+(u===uv?' selected':'')+'>'+u+'</option>';}).join('');
@@ -384,8 +563,9 @@ function previewImage(inp,iid){
   }
 }
 function addProduct(){
-  const group=document.getElementById('new-prod-group').value,name=document.getElementById('new-prod-name').value.trim(),promoId=document.getElementById('new-prod-promo').value,ie=document.getElementById('new-img-preview'),img=!ie.classList.contains('hidden')?ie.src:'';
+  const group=document.getElementById('new-prod-group').value.trim()||'General',name=document.getElementById('new-prod-name').value.trim(),promoId=document.getElementById('new-prod-promo').value,ie=document.getElementById('new-img-preview'),img=!ie.classList.contains('hidden')?ie.src:'';
   if(!name)return alert("Product Name ထည့်ပါ");
+  if(!groups.includes(group))groups.push(group);
   const units=[];
   document.querySelectorAll('#new-units-container .unit-row-editor').forEach(function(r){const u=r.querySelector('.u-name').value,p=Number(r.querySelector('.u-price').value)||0;if(u&&p>0)units.push({unit:u,price:p});});
   if(units.length===0)return alert("Unit နှင့် ဈေးနှုန်း ထည့်ပါ");
@@ -418,13 +598,8 @@ function saveEditedProduct(){
   closeModal('edit-product-modal');pushToCloud();
 }
 function deleteProduct(id){if(!confirm("ဖျက်မှာ သေချာပါသလား?"))return;products=products.filter(function(x){return x.id!==id;});pushToCloud();}
-function autoFillPromoItemInfo(){
-  const v=document.getElementById('promo-item-select').value,p=products.find(function(x){return x.id===v;});
-  if(p){document.getElementById('promo-pack-info').value=p.name;if(p.units&&p.units[0])document.getElementById('promo-price-info').value=p.units[0].price.toLocaleString()+" Ks";}
-  else{document.getElementById('promo-pack-info').value="All SKU";document.getElementById('promo-price-info').value="-";}
-}
 function addPromotion(){
-  const tid=document.getElementById('promo-item-select').value,sel=document.getElementById('promo-item-select'),inm=sel.options[sel.selectedIndex].text,pk=document.getElementById('promo-pack-info').value.trim(),pr=document.getElementById('promo-price-info').value.trim(),rl=document.getElementById('promo-rule-text').value.trim(),mc=Number(document.getElementById('promo-min-ctn').value)||0,dp=Number(document.getElementById('promo-disc-pct').value)||0,st=document.getElementById('promo-status').value;
+  const tid=document.getElementById('promo-item-id').value||'ALL_SKU',inm=document.getElementById('promo-item-search').value.trim()||'All SKU (ပစ္စည်းအားလုံး)',pk=document.getElementById('promo-pack-info').value.trim(),pr=document.getElementById('promo-price-info').value.trim(),rl=document.getElementById('promo-rule-text').value.trim(),mc=Number(document.getElementById('promo-min-ctn').value)||0,dp=Number(document.getElementById('promo-disc-pct').value)||0,st=document.getElementById('promo-status').value;
   if(!rl)return alert("Promotion Rule ထည့်ပါ");
   promotions.push({id:'promo_'+Date.now(),targetId:tid,itemName:inm,packInfo:pk,priceInfo:pr,rule:rl,minCtn:mc,discPct:dp,status:st});
   document.getElementById('promo-rule-text').value='';pushToCloud();alert("✅ Promotion ထည့်ပြီးပါပြီ!");
@@ -455,8 +630,8 @@ function renderUnitAndGroupSettings(){
 }
 function renderShopCatalog(){
   const list=document.getElementById('catalog-list');if(!list)return;
-  const gf=document.getElementById('shop-group-filter').value,q=document.getElementById('search-box').value.toLowerCase();
-  const fl=products.filter(function(p){return(gf==='ALL'||p.group===gf)&&p.name.toLowerCase().includes(q);});
+  const gf=(document.getElementById('po-group-search').value||'').toLowerCase(),q=document.getElementById('search-box').value.toLowerCase();
+  const fl=products.filter(function(p){return(!gf||p.group.toLowerCase().includes(gf))&&p.name.toLowerCase().includes(q);});
   if(fl.length===0){list.innerHTML='<p style="color:#64748b;">Catalog ထဲတွင် ပစ္စည်း မရှိသေးပါ</p>';return;}
   list.innerHTML=fl.map(function(p){
     const pr=promotions.find(function(x){return x.id===p.promoId&&x.status!=='INACTIVE';});
@@ -491,8 +666,8 @@ function submitOrder(){
   let sub=cart.reduce(function(s,it){return s+it.amt;},0),tc=cart.filter(function(c){return c.unit.toLowerCase()==='ctn';}).reduce(function(s,it){return s+it.qty;},0),dp=0,ap="";
   promotions.filter(function(pr){return pr.status!=='INACTIVE'&&pr.targetId==='ALL_SKU';}).forEach(function(pr){if(pr.minCtn>0&&tc>=pr.minCtn&&pr.discPct>dp){dp=pr.discPct;ap=pr.rule;}});
   let fin=dp>0?Math.round(sub*(1-dp/100)):sub,cr=[rm,ap].filter(Boolean).join(" | "),is=cart.map(function(c){return c.name+' ('+c.qty+' '+c.unit+')';}).join(' | ');
-  const now=new Date(),dt=now.toLocaleDateString('en-GB')+", "+now.toTimeString().slice(0,8);
-  orders.unshift({id:'ord_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),dateTime:dt,timestamp:Date.now(),srName:sr,shopName:sh,township:tw,phone:ph,remark:cr,items:cart.map(function(c){return{...c};}),itemsSummary:is,total:fin});
+  const now=new Date(),dt=now.toLocaleDateString('en-GB')+", "+now.toTimeString().slice(0,8),iso=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  orders.unshift({id:'ord_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),dateTime:dt,isoDate:iso,timestamp:Date.now(),srName:sr,shopName:sh,township:tw,phone:ph,remark:cr,items:cart.map(function(c){return{...c};}),itemsSummary:is,total:fin});
   pushToCloud();cart=[];renderCart();
   document.getElementById('shop-name').value="";document.getElementById('township').value="";document.getElementById('phone').value="";document.getElementById('order-remark').value="";
   alert("✅ Google Sheet သို့ Order ပို့ပြီးပါပြီ!");
@@ -509,9 +684,27 @@ function renderLiveOrders(){
   }).join('');
 }
 function deleteOrder(id){if(!confirm("ဖျက်မှာ သေချာပါသလား?"))return;window._deletedOrderIds.add(id);orders=orders.filter(function(x){return x.id!==id;});pushToCloud();}
+function getOrderIso(o){
+  if(o.isoDate)return o.isoDate;
+  if(o.timestamp){let d=new Date(o.timestamp);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  if(o.dateTime){let p=o.dateTime.split(',')[0].trim().split('/');if(p.length===3)return p[2]+'-'+p[1].padStart(2,'0')+'-'+p[0].padStart(2,'0');}
+  return '';
+}
 function getFilteredExportRows(){
-  const sf=document.getElementById('export-sr-filter').value,uf=document.getElementById('export-unit-filter').value;let rows=[];
-  orders.forEach(function(o){if(sf!=='ALL'&&o.srName!==sf)return;extractOrderLines(o).forEach(function(l){if(uf!=='ALL'&&l.unit.toLowerCase()!==uf.toLowerCase())return;rows.push({dateTime:o.dateTime||"",srName:o.srName||"",shopName:o.shopName||"",township:o.township||"",phone:o.phone||"",itemName:l.itemName,unit:l.unit,qty:l.qty,amt:l.amt,remark:l.remark||""});});});
+  const checkedSrs=[...document.querySelectorAll('#sr-checkbox-list input:checked')].map(function(cb){return cb.value;});
+  const uf=document.getElementById('export-unit-filter').value;
+  const df=document.getElementById('export-date-from').value,dt=document.getElementById('export-date-to').value;
+  let rows=[];
+  orders.forEach(function(o){
+    if(checkedSrs.length>0&&!checkedSrs.includes(o.srName))return;
+    let od=getOrderIso(o);
+    if(df&&od&&od<df)return;
+    if(dt&&od&&od>dt)return;
+    extractOrderLines(o).forEach(function(l){
+      if(uf!=='ALL'&&l.unit.toLowerCase()!==uf.toLowerCase())return;
+      rows.push({dateTime:o.dateTime||"",srName:o.srName||"",shopName:o.shopName||"",township:o.township||"",phone:o.phone||"",itemName:l.itemName,unit:l.unit,qty:l.qty,amt:l.amt,remark:l.remark||""});
+    });
+  });
   return rows;
 }
 function renderExportPreview(){
